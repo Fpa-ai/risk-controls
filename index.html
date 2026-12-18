@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risk &amp; Controls · FPA AI</title>
+<meta name="description" content="Risk and controls studio for SAPBDC Consulting LLC — risk register, counterparty limits, covenants, approvals, segregation of duties and control testing with a deterministic sample model.">
+<link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/watermark.css">
+<link rel="stylesheet" href="../assets/css/treasury-consistency.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-area">
+    <header class="topbar" id="topbar"></header>
+    <div class="contextbar" id="contextbar"></div>
+
+    <main class="content">
+
+      <!-- ============================================================ overview -->
+      <section class="view active" id="view-overview">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Risk &amp; controls · FY2026</div>
+            <h1>Risk Overview</h1>
+            <p class="page-sub">A single view of residual risk, control effectiveness, counterparty limits, covenants and the
+              approval queue. Every figure is computed from the same deterministic sample model as the detail screens.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="ovCsv"><i data-lucide="download"></i> Export CSV</button>
+            <button class="btn" id="ovPrint"><i data-lucide="printer"></i> Print</button>
+            <button class="btn primary" id="ovReport"><i data-lucide="file-text"></i> Risk report</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="rcKpiGrid"></div>
+        <div class="grid g-2-1">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Residual risk heat map</div>
+              <div class="panel-sub">Likelihood × impact, 5×5. Numbers show risks in each cell.</div></div>
+              <div class="panel-tools"><span class="badge green">Low</span><span class="badge amber">Medium</span><span class="badge red">High</span></div></div>
+            <div class="panel-body">
+              <div class="risk-matrix" id="riskMatrix"></div>
+              <div style="display:flex;justify-content:space-between;margin-top:8px"><span class="matrix-axis">Likelihood →</span><span class="matrix-axis">Impact ↑</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Top residual risks</div>
+              <div class="panel-sub">Ranked by likelihood × impact</div></div></div>
+            <div class="panel-body" id="topRisks"></div>
+          </div>
+        </div>
+        <div class="grid g-2 mt-14">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Risk score trend</div>
+              <div class="panel-sub">Residual score against the appetite ceiling.</div></div>
+              <div class="panel-tools"><span class="badge cyan">Residual</span><span class="badge neutral">Appetite ≤ 50</span></div></div>
+            <div class="panel-body"><div class="chart-area"><canvas id="riskTrend"></canvas></div></div>
+            <div class="panel-foot" id="riskTrendFoot"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Open risk alerts</div>
+              <div class="panel-sub">Limits, covenants, controls and approvals</div></div>
+              <div class="panel-tools"><button class="btn sm" id="ovAlerts2"><i data-lucide="bell"></i> View all</button></div></div>
+            <div class="panel-body" id="rcAlertList"></div>
+          </div>
+        </div>
+        <div class="grid g-3-2 mt-14">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Recent incidents</div>
+              <div class="panel-sub">Latest operational risk events</div></div>
+              <div class="panel-tools"><button class="btn sm" id="incCsv"><i data-lucide="download"></i> CSV</button></div></div>
+            <div class="table-wrap"><table class="dtable" id="incTable">
+              <thead><tr><th>Incident</th><th>Category</th><th>Severity</th><th>Status</th><th>Owner</th><th>Impact</th></tr></thead>
+              <tbody></tbody></table></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Risk brief</div>
+              <div class="panel-sub">Generated from the same model as the pages</div></div></div>
+            <div class="panel-body" id="rcInsights"></div>
+          </div>
+        </div>
+        <div class="disclaimer mt-18"><i data-lucide="shield-check"></i><span id="rcDisc"></span></div>
+      </section>
+
+      <!-- ============================================================== limits -->
+      <section class="view" id="view-limits">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Counterparty risk</div>
+            <h1>Counterparty Limits</h1>
+            <p class="page-sub">Bank, customer, supplier and FX exposure against approved limits. Utilisation above the warning
+              threshold needs a treasury action plan; anything above 100% is a policy breach.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="limCsv"><i data-lucide="download"></i> Export CSV</button>
+            <button class="btn" id="limPrint"><i data-lucide="printer"></i> Print</button>
+            <button class="btn primary" id="limReview"><i data-lucide="shield-alert"></i> Limit review</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="limKpiGrid"></div>
+        <div class="grid g-2">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Exposure against limit</div>
+              <div class="panel-sub">Largest counterparties in scope</div></div>
+              <div class="panel-tools"><span class="badge cyan">Exposure</span><span class="badge neutral">Limit</span></div></div>
+            <div class="panel-body"><div class="chart-area"><canvas id="limChart"></canvas></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Limit review notes</div>
+              <div class="panel-sub">Actions and guardrails</div></div></div>
+            <div class="panel-body" id="limInsights"></div>
+          </div>
+        </div>
+        <div class="panel mt-14">
+          <div class="panel-head"><div><div class="panel-title">Counterparty register</div>
+            <div class="panel-sub">Click a row for the exposure detail and action plan.</div></div>
+            <div class="panel-tools"><span class="badge green">OK</span><span class="badge amber">Watch</span><span class="badge red">Breach</span></div></div>
+          <div class="table-wrap"><table class="dtable" id="limTable">
+            <thead><tr><th>Counterparty</th><th>Type</th><th>Product</th><th>Rating</th><th class="r">Exposure</th><th class="r">Limit</th><th class="r">Headroom</th><th>Utilisation</th><th>Status</th></tr></thead>
+            <tbody></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- =========================================================== covenants -->
+      <section class="view" id="view-covenants">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Facility compliance</div>
+            <h1>Covenant Monitoring</h1>
+            <p class="page-sub">Every financial covenant tracked against its threshold, with headroom, test date and the next
+              certificate. Headroom below the policy floor is flagged before it becomes a breach.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="covCsv"><i data-lucide="download"></i> Export CSV</button>
+            <button class="btn" id="covPrint"><i data-lucide="printer"></i> Print</button>
+            <button class="btn primary" id="covCertificate"><i data-lucide="file-check-2"></i> Certificate pack</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="covKpiGrid"></div>
+        <div class="grid g-2-1">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Net leverage against covenant</div>
+              <div class="panel-sub">Quarterly actuals versus the 3.5× maximum.</div></div>
+              <div class="panel-tools"><span class="badge cyan">Leverage</span><span class="badge red">Covenant</span></div></div>
+            <div class="panel-body"><div class="chart-area"><canvas id="covChart"></canvas></div></div>
+            <div class="panel-foot" id="covFoot"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Next test &amp; headroom</div>
+              <div class="panel-sub">Closest tests to threshold</div></div></div>
+            <div class="panel-body" id="covSummary"></div>
+          </div>
+        </div>
+        <div class="panel mt-14">
+          <div class="panel-head"><div><div class="panel-title">Covenant register</div>
+            <div class="panel-sub">Click a row for the certificate detail.</div></div>
+            <div class="panel-tools"><span class="badge green">Compliant</span><span class="badge amber">Tight</span><span class="badge red">Breach</span></div></div>
+          <div class="table-wrap"><table class="dtable" id="covTable">
+            <thead><tr><th>Covenant</th><th>Facility</th><th>Direction</th><th class="r">Threshold</th><th class="r">Actual</th><th class="r">Headroom</th><th>Test date</th><th>Status</th></tr></thead>
+            <tbody></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- =========================================================== approvals -->
+      <section class="view" id="view-approvals">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Decision governance</div>
+            <h1>Approvals &amp; Segregation of Duties</h1>
+            <p class="page-sub">Requests past the SLA, high-value decisions and segregation-of-duties exceptions. Approve, hold
+              or inspect the trail — every action is recorded in the browser session.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="apprCsv"><i data-lucide="download"></i> Export CSV</button>
+            <button class="btn" id="apprPrint"><i data-lucide="printer"></i> Print</button>
+            <button class="btn primary" id="apprSod"><i data-lucide="user-x"></i> SoD review</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="apprKpiGrid"></div>
+        <div class="panel">
+          <div class="panel-head"><div><div class="panel-title">Approval queue</div>
+            <div class="panel-sub">Click a row for the decision trail. Actions update the queue immediately.</div></div>
+            <div class="panel-tools"><span class="badge amber">Overdue</span><span class="badge red">SoD exception</span></div></div>
+          <div class="table-wrap"><table class="dtable" id="apprTable">
+            <thead><tr><th>Request</th><th>Requestor</th><th>Department</th><th class="r">Amount</th><th class="r">Age</th><th>Risk</th><th>Approver</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody></tbody></table></div>
+        </div>
+        <div class="grid g-2 mt-14">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Segregation-of-duties matrix</div>
+              <div class="panel-sub">Conflicting access combinations</div></div></div>
+            <div class="table-wrap"><table class="dtable" id="sodTable">
+              <thead><tr><th>Conflict</th><th>Roles</th><th>People</th><th>Status</th></tr></thead>
+              <tbody></tbody></table></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Approval policy</div>
+              <div class="panel-sub">Thresholds and decision rules</div></div></div>
+            <div class="panel-body" id="apprPolicy"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ controls -->
+      <section class="view" id="view-controls">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Control environment</div>
+            <h1>Control Testing</h1>
+            <p class="page-sub">Test results, evidence completeness and remediation status across finance, treasury and
+              procurement. The policy pass target is 95%.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="ctlCsv"><i data-lucide="download"></i> Export CSV</button>
+            <button class="btn" id="ctlPrint"><i data-lucide="printer"></i> Print</button>
+            <button class="btn primary" id="ctlReport"><i data-lucide="file-text"></i> Control report</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="ctlKpiGrid"></div>
+        <div class="grid g-2-1">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Test outcomes</div>
+              <div class="panel-sub">Pass, partial and fail across the control set</div></div></div>
+            <div class="panel-body"><div class="chart-area"><canvas id="ctlDonut"></canvas></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Coverage by area</div>
+              <div class="panel-sub">Controls mapped to each process area</div></div></div>
+            <div class="panel-body"><div class="chart-area"><canvas id="ctlArea"></canvas></div></div>
+          </div>
+        </div>
+        <div class="panel mt-14">
+          <div class="panel-head"><div><div class="panel-title">Control register</div>
+            <div class="panel-sub">Click a row for evidence and remediation detail.</div></div>
+            <div class="panel-tools"><span class="badge green">Pass</span><span class="badge amber">Partial</span><span class="badge red">Fail</span></div></div>
+          <div class="table-wrap"><table class="dtable" id="ctlTable">
+            <thead><tr><th>Control</th><th>Area</th><th>Owner</th><th>Frequency</th><th>Last test</th><th>Result</th><th>Evidence</th><th class="r">Issues</th></tr></thead>
+            <tbody></tbody></table></div>
+        </div>
+        <div class="grid g-2 mt-14">
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Remediation plan</div>
+              <div class="panel-sub">Failing and partial controls</div></div></div>
+            <div class="panel-body" id="ctlRemediation"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><div class="panel-title">Control insights</div>
+              <div class="panel-sub">What the results mean</div></div></div>
+            <div class="panel-body" id="ctlInsights"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================= copilot -->
+      <section class="view" id="view-copilot">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Intelligence</div>
+            <h1>Risk Copilot</h1>
+            <p class="page-sub">Ask about the risk score, limits, covenants, approvals, controls or incidents. Answers are
+              computed from the same deterministic engine as every page — nothing leaves the browser.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn" id="copilotPageClear"><i data-lucide="eraser"></i> Clear chat</button>
+          </div>
+        </div>
+        <div class="panel chat-page">
+          <div class="chat-log" id="copilotPageBody"></div>
+          <div class="chat-chip-row" id="copilotPageChips"></div>
+          <div class="chat-compose">
+            <input id="copilotPageText" placeholder="Ask about limits, covenants, approvals, controls or incidents…" aria-label="Ask the risk copilot">
+            <button class="send-btn" id="copilotPageSend" aria-label="Send"><i data-lucide="arrow-up"></i></button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+    <footer class="page-footer" id="pageFooter"></footer>
+  </div>
+</div>
+<script src="assets/vendor/lucide.min.js"></script>
+<script src="assets/vendor/chart.umd.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/calc.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/overview.js"></script>
+<script src="assets/js/limits.js"></script>
+<script src="assets/js/covenants.js"></script>
+<script src="assets/js/approvals.js"></script>
+<script src="assets/js/controls.js"></script>
+<script src="assets/js/copilot.js"></script>
+<script src="../assets/js/watermark.js"></script>
+</body>
+</html>
